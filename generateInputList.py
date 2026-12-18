@@ -1,6 +1,7 @@
 import argparse
 import subprocess
 import os
+import re
 
 DATASETS = {
     "Muon2024I": [
@@ -77,6 +78,26 @@ DATASETS = {
 }
 
 
+def discover_datasets(tag, processing):
+    """Find datasets in DAS from a tag such as Muon2024C or EGamma2024F.
+    The pattern is /<PD>*/Run<era>-<processing>*/NANOAOD, e.g. /Muon*/Run2024C-PromptReco-v*/NANOAOD."""
+    m = re.match(r'([A-Za-z]+)(\d{4}[A-Z])$', tag)
+    if not m:
+        raise ValueError(f"Cannot parse tag {tag}: expected e.g. Muon2024C")
+    pd, era = m.groups()
+    query = f'dataset=/{pd}*/Run{era}-{processing}*/NANOAOD'
+    print("Running DAS query:", query)
+    result = subprocess.run(['dasgoclient', f'--query={query}'], capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stderr)
+        return []
+    # keep only the numbered PDs (Muon0, EGamma1, ...): drop MuonEG, MuonShower, ...
+    datasets = sorted(d for d in result.stdout.split() if re.match(rf'/{pd}\d*/', d))
+    for d in datasets:
+        print("  found:", d)
+    return datasets
+
+
 def get_files(dataset):
     command = f'dasgoclient --query="file dataset={dataset}"'
     print("Running command:", command)
@@ -97,11 +118,17 @@ def save_list_to_txt(file_list, output_path):
 
 def main():
     parser = argparse.ArgumentParser(description="Generate file list from DAS for selected dataset group.")
-    parser.add_argument("--tag", required=True, choices=DATASETS.keys(), help="Dataset tag to use (e.g., Muon2025C)")
+    parser.add_argument("--tag", required=True, help="Dataset tag to use (e.g., Muon2025C). Tags not in DATASETS are looked up in DAS.")
+    parser.add_argument("--processing", default="PromptReco", help="Processing name used for DAS lookup of tags not in DATASETS (default PromptReco)")
+    parser.add_argument("--dryRun", action="store_true", help="Only print the datasets, do not write the file list")
     args = parser.parse_args()
 
     tag = args.tag
-    datasets = DATASETS[tag]
+    datasets = DATASETS[tag] if tag in DATASETS else discover_datasets(tag, args.processing)
+    if not datasets:
+        raise SystemExit(f"No datasets found for {tag}")
+    if args.dryRun:
+        return
     all_files = []
 
     for dataset in datasets:

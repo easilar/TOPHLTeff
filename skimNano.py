@@ -192,12 +192,19 @@ def preSel(inputNano,  outDir, ifForHadronic, ifTest, hltJSON):
         if trig not in branches_to_keep:
             branches_to_keep.append(trig)
    
-    #check in run branch>379613 in df, then remove the ele and mu trigger in the branches_to_keep
-    # afterRun = df.Filter('run>379613') #Some files including this run, still don't have the lepton cross triggers
-    # if afterRun.Count().GetValue() == 0:
-    if era == '2024C':
-        branches_to_keep.remove('HLT_Ele14_eta2p5_IsoVVVL_Gsf_PFHT200_PNetBTag0p53')
-        branches_to_keep.remove('HLT_Mu12_IsoVVL_PFHT150_PNetBTag0p53')
+    # Always keep the PNet quad-jet path too (it replaced the DeepJet one during 2024C, run 379613),
+    # so every era's output has the same branch set.
+    branches_to_keep.insert(3, 'HLT_PFHT330PT30_QuadPFJet_75_60_45_40_PNet3BTag_4p3')
+    branches_to_keep = list(dict.fromkeys(branches_to_keep))
+
+    # HLT paths that are not in this file's menu (e.g. the lepton cross triggers and the PNet
+    # quad-jet path before run 379613 in 2024C) are written as false, instead of being dropped,
+    # so Snapshot does not fail and downstream code sees a consistent set of branches.
+    cols = set(df.GetColumnNames())
+    for br in branches_to_keep:
+        if br.startswith('HLT_') and br not in cols:
+            print('missing in this file, filled with false: ', br)
+            df = df.Define(br, 'false')
     # print('afterRun: ', afterRun.Count().GetValue())
 
     branches_to_keep.append('nj')

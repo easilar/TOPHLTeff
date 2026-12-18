@@ -5,7 +5,7 @@ voms-proxy-init -voms cms -valid 192:00
 PROXY_SRC=$(voms-proxy-info -path)
 
 # Step 2: Destinazione persistente
-PROXY_DST="/afs/cern.ch/user/c/cgiordan/.x509up_u142167"
+PROXY_DST="/afs/cern.ch/user/e/ecasilar/.x509up_u142167"
 
 # Step 3: Copia con permessi corretti
 cp "$PROXY_SRC" "$PROXY_DST"

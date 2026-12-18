@@ -21,7 +21,7 @@ parser.add_argument("--inputDir", type=str, default=None, help="(es. v5ForMuon20
 args = parser.parse_args()
 
 if args.user == ['cgiordan']: user_dir = 'c/cgiordan'
-elif args.user == ['easilar']: user_dir = 'e/easilar'
+elif args.user == ['ecasilar']: user_dir = 'e/ecasilar'
 
 # variables dictionary
 triggerVarMap = {
@@ -108,7 +108,7 @@ def copy_index_file(outDir):
     """
     Copy index.php from www tooutput directory
     """
-    src_index = "/eos/user/c/cgiordan/www/index.php"
+    src_index = "/eos/user/"+user_dir+"/www/index.php"
     dst_index = os.path.join(outDir, "index.php")
 
     if not os.path.exists(src_index):

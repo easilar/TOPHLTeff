@@ -5,7 +5,7 @@ import usefulFunc as uf
 def parse_args():
     parser = argparse.ArgumentParser(description="Submit Condor jobs for HLT efficiency")
     parser.add_argument("--tag", required=True, help="Dataset tag name, e.g. Muon2025C, EGamma2024I")
-    parser.add_argument("--user", choices=["victor", "cristina", "hhua"], default="cristina", help="User identity for output paths")
+    parser.add_argument("--user", choices=["victor", "cristina", "hhua", "ecasilar"], default="cristina", help="User identity for output paths")
     parser.add_argument("--ifHadronic", action="store_true", help="Flag to process hadronic selection")
     parser.add_argument("--jobVersion", required=True, help="Job version label, e.g. v1ForMuon2024I")
     parser.add_argument('--hltJSON', type=str, default='./ownershipJson.json', help='Path to JSON of HLT menu (owners, online)')
@@ -18,7 +18,8 @@ def make_out_dir(era, jobVersion, user):
     base_map = {
         "victor": "/eos/user/v/vshang/forTopHLT/",
         "cristina": "/eos/user/c/cgiordan/forTopHLT/",
-        "huiling": "/eos/user/h/hhua/forTopHLT/"
+        "huiling": "/eos/user/h/hhua/forTopHLT/",
+        "ecasilar": "/eos/user/e/ecasilar/forTopHLT/"
     }
     outBase = base_map[user]
     outDir = os.path.join(outBase, era, jobVersion)+'/'
@@ -49,7 +50,8 @@ def write_sub_file(subName, jobDir, fileNum, user):
     user_map = {
         "victor": "v/vshang",
         "cristina": "c/cgiordan",
-        "hhua": "h/hhua"
+        "hhua": "h/hhua",
+        "ecasilar": "e/ecasilar"
     }
     proxyDir = user_map[user]
     lines = [
